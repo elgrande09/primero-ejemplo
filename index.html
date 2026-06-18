@@ -1,1 +1,182 @@
-<h1>hola<h1>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>pagenerator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+        }
+        h1 {
+            color: #ff0000;
+            
+        }
+        .container {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #333;
+            border-radius: 5px;
+            background-color: #2a2a2a;
+            color: white;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #ff0055;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ff0000;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #cc0044;
+            transform: scale(1.05);
+        }
+        #output {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .link-raro {
+            display: block;
+            margin: 15px 0;
+            font-size: 18px;
+            color: #0011fa;
+            text-decoration: none;
+            word-break: break-all;
+            padding: 10px;
+            background-color: #2a2a2a;
+            border-left: 4px solid #00ffcc;
+            transition: 0.2s;
+        }
+        .link-raro:hover {
+            background-color: #333;
+            color: #ff0055;
+            border-color: #ff0055;
+        }
+        .destino-real {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Crea un Link</h1>
+        <p>Escribe una palabra para generar enlaces hacia un sitio con la palabra que pusiste:</p>
+        
+        <input type="text" id="inputText" placeholder="Ej: minecraft, discord, anime..." autocomplete="off">
+        <br>
+        <button onclick="generarLinks()">Crear Link</button>
+
+        <div id="output"></div>
+    </div>
+
+    <script>
+        function generarLinks() {
+            const inputRaw = document.getElementById('inputText').value;
+            const input = inputRaw.trim();
+            const outputDiv = document.getElementById('output');
+            
+            if (input === "") {
+                outputDiv.innerHTML = "<p style='color: #ff4444; text-align: center;'>Tienes que escribir algo primero.</p>";
+                return;
+            }
+
+            outputDiv.innerHTML = ""; 
+
+            // Limpiamos los espacios para poder crear URLs tipo www.palabra.com
+            const inputClean = input.toLowerCase().replace(/\s+/g, '');
+
+            // --- LÓGICA DE TRANSFORMACIONES Y URLs REALES ---
+
+            // 1. Estilo Hacker -> Apunta a www.[palabra].com
+            let hacker = input.replace(/[aA]/g, '4').replace(/[eE]/g, '3').replace(/[iI]/g, '1').replace(/[oO]/g, '0').replace(/[sS]/g, '5').replace(/[tT]/g, '7');
+            let url1 = `https://www.${inputClean}.com`;
+
+            // 2. Estilo Vaporwave -> Apunta a la Wikipedia oficial de esa palabra
+            let vaporwave = input.split('').join(' ').toUpperCase();
+            let url2 = `https://es.wikipedia.org/wiki/${encodeURIComponent(input)}`;
+
+            // 3. Estilo Burlón -> Truco "Voy a tener suerte", redirige a la página oficial exacta
+            let burlon = input.split('').map((char, index) => index % 2 === 0 ? char.toLowerCase() : char.toUpperCase()).join('');
+            let url3 = `https://duckduckgo.com/?q=!ducky+${encodeURIComponent(input)}`;
+
+            // 4. Estilo Maldito -> Apunta a www.[palabra].org
+            const simbolos = ['¡', '°', '?', '⚠', '_', '!', '-', ' glitch '];
+            let maldito = simbolos[Math.floor(Math.random() * simbolos.length)] + ' ' + input + ' ' + simbolos[Math.floor(Math.random() * simbolos.length)];
+            let url4 = `https://www.${inputClean}.org`;
+            
+            // 5. Estilo Reverso -> Apunta a www.[palabra].net
+            let reverso = input.split('').reverse().join('');
+            let url5 = `https://www.${inputClean}.net`;
+
+            // Agrupamos los datos
+            const enlacesGenerados = [
+                { textoRaro: hacker, urlReal: url1 },
+                { textoRaro: vaporwave, urlReal: url2 },
+                { textoRaro: burlon, urlReal: url3 },
+                { textoRaro: maldito, urlReal: url4 },
+                { textoRaro: reverso, urlReal: url5 }
+            ];
+
+            // Crear las etiquetas HTML en la página
+            enlacesGenerados.forEach((dato) => {
+                const contenedorLink = document.createElement('div');
+                
+                const link = document.createElement('a');
+                link.href = dato.urlReal;
+                link.target = "_blank"; 
+                link.className = "link-raro";
+                
+                // Agregamos el texto raro como link
+                link.textContent = dato.textoRaro;
+                
+                // Le agregamos un pequeño subtítulo gris para que sepas a dónde te va a llevar realmente
+                const subtitulo = document.createElement('span');
+                subtitulo.className = "destino-real";
+                subtitulo.textContent = `Destino: ${dato.urlReal}`;
+                
+                link.appendChild(subtitulo);
+                contenedorLink.appendChild(link);
+                outputDiv.appendChild(contenedorLink);
+            });
+        }
+
+        // Tecla Enter para activar
+        document.getElementById("inputText").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                generarLinks();
+            }
+        });
+    </script>
+
+</body>
+</html>
